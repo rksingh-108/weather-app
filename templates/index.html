@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Info App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            font-size: 2rem;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a0aec0;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            outline: none;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: border 0.3s;
+        }
+
+        .search-box input::placeholder {
+            color: #a0aec0;
+        }
+
+        .search-box input:focus {
+            border-color: rgba(99, 179, 237, 0.6);
+        }
+
+        .search-box button {
+            padding: 14px 22px;
+            background: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #2b6cb0;
+        }
+
+        .error-box {
+            background: rgba(245, 101, 101, 0.15);
+            border: 1px solid rgba(245, 101, 101, 0.4);
+            color: #fc8181;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .weather-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .city-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .country {
+            text-align: center;
+            color: #a0aec0;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .weather-main img {
+            width: 72px;
+            height: 72px;
+        }
+
+        .temperature {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .description {
+            text-align: center;
+            color: #bee3f8;
+            font-size: 1.1rem;
+            margin-bottom: 28px;
+            text-transform: capitalize;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .detail-box {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #4a5568;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌤️ Weather App</h1>
+        <p class="subtitle">Get real-time weather for any city</p>
+
+        <form method="POST" class="search-box">
+            <input
+                type="text"
+                name="city"
+                placeholder="Enter city name..."
+                value="{{ city }}"
+                autofocus
+            />
+            <button type="submit">Search</button>
+        </form>
+
+        {% if error %}
+            <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        {% if weather %}
+        <div class="weather-card">
+            <div class="city-name">{{ weather.city }}</div>
+            <div class="country">{{ weather.country }}</div>
+
+            <div class="weather-main">
+                <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="{{ weather.description }}">
+                <div class="temperature">{{ weather.temperature }}°C</div>
+            </div>
+
+            <div class="description">{{ weather.description }}</div>
+
+            <div class="details">
+                <div class="detail-box">
+                    <div class="detail-label">Feels Like</div>
+                    <div class="detail-value">{{ weather.feels_like }}°C</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Humidity</div>
+                    <div class="detail-value">{{ weather.humidity }}%</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Wind</div>
+                    <div class="detail-value">{{ weather.wind_speed }} m/s</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="footer">Built with Python & Flask by Ritikesh Kumar Singh</div>
+    </div>
+</body>
+</html>
